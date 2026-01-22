@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O‘yinlar — SafetyLearn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/dashboard.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Dashboard</a>
+      <a href="/profile.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Profil</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <div class="text-2xl font-bold">Interaktiv o‘yinlar (Scenario)</div>
+      <p class="text-slate-300 mt-2">Vaziyatni o‘qing, to‘g‘ri qarorni tanlang va feedback oling.</p>
+    </div>
+
+    <div id="list" class="mt-6 grid md:grid-cols-2 gap-4"></div>
+
+    <div id="play" class="mt-6 hidden rounded-2xl border border-white/10 bg-white/5 p-6"></div>
+  </main>
+
+<script>
+  function tok(){ return localStorage.getItem("token"); }
+  if (!tok()) location.href="/login.html";
+
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  async function api(url, opts={}){
+    opts.headers = Object.assign({ "Authorization":"Bearer "+tok() }, opts.headers||{});
+    const r = await fetch(url, opts);
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || "Xatolik");
+    return j;
+  }
+
+  let GAME=null, POINTS=0, CUR=null;
+
+  async function loadGames(){
+    const r = await fetch("/api/games");
+    const j = await r.json();
+    const list = document.getElementById("list");
+    const games = j.games || [];
+    list.innerHTML = games.length ? games.map(g => `
+      <button class="text-left p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10" onclick="start('${g._id}')">
+        <div class="text-lg font-semibold">${esc(g.title)}</div>
+        <div class="text-sm text-slate-300 mt-2">${esc(g.description||"")}</div>
+      </button>
+    `).join("") : `<div class="text-slate-400">O‘yinlar yo‘q. Admin panelda seed qiling.</div>`;
+  }
+
+  async function start(id){
+    const j = await fetch("/api/games/"+id).then(r=>r.json());
+    if (j.error) return alert(j.error);
+    GAME = j.game;
+    POINTS = 0;
+    const scenario = GAME.scenario || {};
+    CUR = (scenario.startId || "end");
+    document.getElementById("play").classList.remove("hidden");
+    renderNode();
+    window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+  }
+
+  function findNode(id){
+    const nodes = (GAME.scenario && GAME.scenario.nodes) || [];
+    return nodes.find(n => n.id === id);
+  }
+
+  function renderNode(feedbackText=""){
+    const node = findNode(CUR);
+    const box = document.getElementById("play");
+    if (!node) {
+      box.innerHTML = `<div class="text-rose-300">Scenario topilmadi.</div>`;
+      return;
+    }
+    const choices = node.choices || [];
+    box.innerHTML = `
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-xs text-slate-400">O‘yin: ${esc(GAME.title)}</div>
+          <div class="text-lg font-bold mt-1">Ball: ${POINTS}</div>
+        </div>
+        <button class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm" onclick="finish()">Yakunlash</button>
+      </div>
+
+      <div class="mt-5 p-4 rounded-xl bg-white/5 border border-white/10">
+        <div class="font-semibold">Vaziyat</div>
+        <div class="text-slate-200 mt-2">${esc(node.text||"")}</div>
+      </div>
+
+      ${feedbackText ? `<div class="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-400/20 text-sm">${esc(feedbackText)}</div>` : ""}
+
+      <div class="mt-4 grid gap-2">
+        ${choices.length ? choices.map((c, idx)=>`
+          <button class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-left" onclick="pick(${idx})">
+            ${esc(c.label||"Tanlov")}
+          </button>
+        `).join("") : `<div class="text-slate-400 text-sm">Bu yakuniy sahna.</div>`}
+      </div>
+    `;
+  }
+
+  function pick(i){
+    const node = findNode(CUR);
+    const c = (node.choices||[])[i];
+    if (!c) return;
+    POINTS += Number(c.delta || 0);
+    if (POINTS < 0) POINTS = 0;
+    CUR = c.nextId || "end";
+    renderNode(c.feedback || "");
+  }
+
+  async function finish(){
+    try{
+      await api("/api/games/"+GAME._id+"/finish", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ points: POINTS })
+      });
+      document.getElementById("play").innerHTML = `
+        <div class="p-5 rounded-2xl bg-white/5 border border-white/10">
+          <div class="text-2xl font-bold">Yakunlandi</div>
+          <div class="text-slate-300 mt-2">Natija ball: <b>${POINTS}</b></div>
+          <div class="mt-4 flex gap-2">
+            <a class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15" href="/dashboard.html">Dashboard</a>
+            <button class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15" onclick="loadGames()">Boshqa o‘yin</button>
+          </div>
+        </div>
+      `;
+    }catch(e){ alert(e.message); }
+  }
+
+  loadGames();
+</script>
+</body>
+</html>

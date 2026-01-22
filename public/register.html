@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ro‘yxatdan o‘tish — SafetyLearn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <div class="min-h-screen flex items-center justify-center px-4">
+    <div class="w-full max-w-md bg-white/5 border border-white/10 rounded-2xl p-6">
+      <h1 class="text-2xl font-bold">Ro‘yxatdan o‘tish</h1>
+      <p class="text-sm text-slate-400 mt-1">Yangi hisob yarating.</p>
+
+      <div id="msg" class="mt-4 text-sm"></div>
+
+      <form class="mt-4 space-y-3" onsubmit="reg(event)">
+        <input id="name" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Ism familiya" required />
+        <input id="email" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Email" type="email" required />
+        <input id="password" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Parol (min 6)" type="password" required />
+        <button class="w-full px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 font-semibold" type="submit">
+          Yaratish
+        </button>
+      </form>
+
+      <div class="mt-4 text-sm text-slate-400">
+        Hisob bormi? <a class="underline" href="/login.html">Kirish</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+  if (localStorage.getItem("token")) location.href = "/dashboard.html";
+
+  function setMsg(text, ok=false){
+    const el = document.getElementById("msg");
+    el.className = ok ? "mt-4 text-sm text-emerald-300" : "mt-4 text-sm text-rose-300";
+    el.textContent = text;
+  }
+
+  async function reg(e){
+    e.preventDefault();
+    setMsg("Yaratilmoqda...", true);
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const r = await fetch("/api/auth/register", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ name, email, password })
+    });
+    const j = await r.json();
+    if (!r.ok) return setMsg(j.error || "Xatolik");
+    localStorage.setItem("token", j.token);
+    localStorage.setItem("user", JSON.stringify(j.user));
+    location.href = "/dashboard.html";
+  }
+</script>
+</body>
+</html>

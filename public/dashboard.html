@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — SafetyLearn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="font-bold">SafetyLearn</div>
+      </a>
+      <nav class="flex items-center gap-2 text-sm">
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/articles.html">Maqolalar</a>
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/games.html">O‘yinlar</a>
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/profile.html">Profil</a>
+        <a id="adminLink" class="hidden px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15" href="/admin.html">Admin</a>
+        <button onclick="logout()" class="px-3 py-2 rounded-lg bg-rose-500/20 border border-rose-400/20 hover:bg-rose-500/30">Chiqish</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="text-xs text-slate-400">Foydalanuvchi</div>
+        <div id="me" class="text-lg font-semibold mt-1">...</div>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="text-xs text-slate-400">Progress / Sertifikatlar</div>
+        <div id="progSum" class="text-lg font-semibold mt-1">...</div>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="text-xs text-slate-400">Tezkor</div>
+        <div class="mt-2 flex gap-2 flex-wrap">
+          <a class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm" href="/verify.html">Sertifikat tekshirish</a>
+          <button class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm" onclick="loadAll()">Yangilash</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="grid lg:grid-cols-2 gap-6">
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold">Kurslar</div>
+          <div class="text-xs text-slate-400">Kursni tanlang</div>
+        </div>
+        <div id="courses" class="mt-4 space-y-3"></div>
+      </div>
+
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold">Mening progressim</div>
+          <div class="text-xs text-slate-400">Ball, test natijalari</div>
+        </div>
+        <div id="progress" class="mt-4 space-y-3"></div>
+        <div class="mt-4">
+          <div class="font-semibold">Sertifikatlar</div>
+          <div id="certs" class="mt-2 space-y-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  function tok(){ return localStorage.getItem("token"); }
+  if (!tok()) location.href = "/login.html";
+
+  function logout(){
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    location.href = "/";
+  }
+
+  async function api(url, opts={}){
+    opts.headers = Object.assign({ "Content-Type":"application/json", "Authorization":"Bearer "+tok() }, opts.headers||{});
+    const r = await fetch(url, opts);
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || "Xatolik");
+    return j;
+  }
+
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  async function loadMe(){
+    const j = await api("/api/auth/me", { method:"GET", headers:{} });
+    const u = j.user;
+    document.getElementById("me").textContent = `${u.name} (${u.role})`;
+    if (u.role === "admin" || u.role === "trainer") document.getElementById("adminLink").classList.remove("hidden");
+  }
+
+  async function loadCourses(){
+    const r = await fetch("/api/courses");
+    const j = await r.json();
+    const box = document.getElementById("courses");
+    const cs = j.courses || [];
+    if (!cs.length){
+      box.innerHTML = `<div class="text-sm text-slate-400">Kurslar yo‘q. Admin panelda seed qiling.</div>`;
+      return;
+    }
+    box.innerHTML = cs.map(c => `
+      <a href="/course.html?id=${c._id}" class="block p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10">
+        <div class="font-semibold">${esc(c.title)}</div>
+        <div class="text-xs text-slate-400 mt-1">${esc(c.category||"")}</div>
+        <div class="text-sm text-slate-300 mt-2">${esc((c.description||"").slice(0,160))}</div>
+      </a>
+    `).join("");
+  }
+
+  async function loadProgress(){
+    const j = await api("/api/progress/me", { method:"GET", headers:{} });
+    const p = j.progress || [];
+    const certs = j.certificates || [];
+    document.getElementById("progSum").textContent = `${p.length} ta kurs progressi / ${certs.length} ta sertifikat`;
+
+    const box = document.getElementById("progress");
+    box.innerHTML = p.length ? p.map(x => `
+      <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+        <div class="font-semibold">${esc(x.courseId?.title || "Kurs")}</div>
+        <div class="text-xs text-slate-400 mt-1">
+          Best test: ${x.bestTestScore || 0}% • Ball: ${x.totalPoints || 0} • Darslar: ${(x.lessonDoneIds||[]).length}
+        </div>
+      </div>
+    `).join("") : `<div class="text-sm text-slate-400">Hali progress yo‘q.</div>`;
+
+    const cbox = document.getElementById("certs");
+    cbox.innerHTML = certs.length ? certs.map(c => `
+      <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+        <div>
+          <div class="font-semibold text-sm">${esc(c.courseId?.title || "Kurs")}</div>
+          <div class="text-xs text-slate-400">Kod: ${esc(c.code)} • Sana: ${new Date(c.issuedAt).toLocaleDateString()}</div>
+        </div>
+        <div class="flex gap-2">
+          <a class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs" href="/verify.html?code=${encodeURIComponent(c.code)}">Verify</a>
+          ${c.pdfUrl ? `<a class="px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/20 hover:bg-emerald-500/30 text-xs" target="_blank" href="${c.pdfUrl}">PDF</a>` : `<span class="text-xs text-slate-500 px-2">PDF yo‘q</span>`}
+        </div>
+      </div>
+    `).join("") : `<div class="text-sm text-slate-400">Sertifikat yo‘q.</div>`;
+  }
+
+  async function loadAll(){
+    await loadMe();
+    await loadCourses();
+    await loadProgress();
+  }
+
+  loadAll().catch(e => alert(e.message));
+</script>
+</body>
+</html>

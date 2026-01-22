@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maqolalar — SafetyLearn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/dashboard.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Dashboard</a>
+      <a href="/profile.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Profil</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <div class="text-2xl font-bold">Maqolalar</div>
+      <div class="text-slate-300 mt-2">Texnika xavfsizligi bo‘yicha qisqa qo‘llanmalar va eslatmalar.</div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mt-6">
+      <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="font-semibold">Ro‘yxat</div>
+        <div id="list" class="mt-4 space-y-3"></div>
+      </section>
+
+      <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="font-semibold">Maqola</div>
+        <div id="view" class="mt-4 text-slate-200 whitespace-pre-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+<script>
+  function tok(){ return localStorage.getItem("token"); }
+  if (!tok()) location.href="/login.html";
+
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  async function loadList(){
+    const r = await fetch("/api/articles");
+    const j = await r.json();
+    const list = document.getElementById("list");
+    const items = j.articles || [];
+    list.innerHTML = items.length ? items.map(a => `
+      <button class="w-full text-left p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10" onclick="openArticle('${a._id}')">
+        <div class="font-semibold">${esc(a.title)}</div>
+        <div class="text-xs text-slate-400 mt-1">${esc(a.category||"")} • ${new Date(a.createdAt).toLocaleDateString()}</div>
+      </button>
+    `).join("") : `<div class="text-sm text-slate-400">Maqola yo‘q. Admin seed qilsin.</div>`;
+  }
+
+  async function openArticle(id){
+    const r = await fetch("/api/articles/"+id);
+    const j = await r.json();
+    if (j.error) return alert(j.error);
+    const a = j.article;
+    document.getElementById("view").innerHTML = `
+      <div class="text-xl font-bold">${esc(a.title)}</div>
+      <div class="text-xs text-slate-400 mt-1">${esc(a.category||"")} • ${new Date(a.createdAt).toLocaleDateString()}</div>
+      <div class="mt-4">${esc(a.content||"")}</div>
+    `;
+  }
+
+  loadList();
+</script>
+</body>
+</html>

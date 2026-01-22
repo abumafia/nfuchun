@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafetyLearn — Mehnat Muhofazasi va Texnika Xavfsizligi</title>
+  <meta name="description" content="Video darslar, testlar, interaktiv scenariy-o‘yinlar va sertifikat: mehnat muhofazasi va texnika xavfsizligi bo‘yicha zamonaviy o‘quv platforma." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+
+<body class="bg-slate-950 text-slate-100">
+  <!-- Top bar -->
+  <header class="border-b border-white/10 sticky top-0 z-30 backdrop-blur bg-slate-950/70">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-lg leading-tight">SafetyLearn</div>
+          <div class="text-xs text-slate-400 leading-tight">Mehnat muhofazasi va texnika xavfsizligi</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-2">
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="#features">Imkoniyatlar</a>
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="#courses">Kurslar</a>
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/articles.html">Maqolalar</a>
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/games.html">O‘yinlar</a>
+        <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a id="btnLogin" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15" href="/login.html">Kirish</a>
+        <a id="btnDash" class="px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30"
+           href="/dashboard.html">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/10 to-white/5">
+      <div class="absolute inset-0 opacity-30 pointer-events-none"
+           style="background-image: radial-gradient(circle at 20% 20%, rgba(16,185,129,.25), transparent 40%),
+                                  radial-gradient(circle at 80% 30%, rgba(59,130,246,.25), transparent 45%),
+                                  radial-gradient(circle at 40% 80%, rgba(244,63,94,.20), transparent 45%);">
+      </div>
+
+      <div class="relative p-7 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs px-3 py-2 rounded-full bg-white/5 border border-white/10 text-slate-300">
+            <i class="fa-solid fa-circle-check text-emerald-300"></i>
+            Interaktiv o‘quv platforma • Video • Test • Scenario o‘yinlar
+          </div>
+
+          <h1 class="mt-5 text-3xl md:text-5xl font-extrabold leading-tight">
+            Xavfsizlik madaniyatini tizimli o‘rgating va nazorat qiling
+          </h1>
+
+          <p class="text-slate-300 mt-4 leading-relaxed">
+            SafetyLearn ish joyida mehnat muhofazasi va texnika xavfsizligini o‘qitish uchun:
+            video darslar, testlar, interaktiv scenariy-o‘yinlar, maqolalar va sertifikatlash modulini bir platformada jamlaydi.
+          </p>
+
+          <div class="mt-6 flex flex-col sm:flex-row gap-3">
+            <a class="px-5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 font-semibold"
+               href="/register.html">
+              Boshlash (Ro‘yxatdan o‘tish)
+            </a>
+            <a class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold"
+               href="#courses">
+              Kurslarni ko‘rish
+            </a>
+          </div>
+
+          <div class="mt-6 grid grid-cols-3 gap-3 text-xs text-slate-300">
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+              <div class="font-semibold">Sertifikat</div>
+              <div class="text-slate-400 mt-1">80%+ natija</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+              <div class="font-semibold">O‘yinlar</div>
+              <div class="text-slate-400 mt-1">Scenario + feedback</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+              <div class="font-semibold">Dashboard</div>
+              <div class="text-slate-400 mt-1">Progress nazorati</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right card -->
+        <div class="bg-slate-950/40 border border-white/10 rounded-2xl p-6">
+          <div class="flex items-center justify-between gap-3">
+            <div class="font-semibold">Platforma holati</div>
+            <button onclick="boot()" class="text-xs px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15">
+              Yangilash
+            </button>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+              <div class="text-xs text-slate-400">Kurslar</div>
+              <div class="mt-1 text-2xl font-extrabold" id="statCourses">—</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+              <div class="text-xs text-slate-400">O‘yinlar</div>
+              <div class="mt-1 text-2xl font-extrabold" id="statGames">—</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+              <div class="text-xs text-slate-400">Maqolalar</div>
+              <div class="mt-1 text-2xl font-extrabold" id="statArticles">—</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+              <div class="text-xs text-slate-400">Sertifikat</div>
+              <div class="mt-1 text-2xl font-extrabold" id="statCert">80%+</div>
+            </div>
+          </div>
+
+          <div class="mt-5 text-xs text-slate-400 leading-relaxed">
+            Admin birinchi marta kirgach <span class="text-slate-200">Seed</span> qilib demo kurs/o‘yin/testlarni yaratishi mumkin.
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm" href="/verify.html">
+              <i class="fa-solid fa-check-to-slot mr-2"></i>Sertifikat tekshirish
+            </a>
+            <a class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm" href="/games.html">
+              <i class="fa-solid fa-gamepad mr-2"></i>O‘yinlarni ko‘rish
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="mt-12">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-extrabold">Imkoniyatlar</h2>
+          <p class="text-slate-300 mt-2">O‘qitish, nazorat va sertifikatlash jarayoni bitta oqimda.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="text-lg font-semibold">
+            <i class="fa-solid fa-video mr-2"></i>Video darslar
+          </div>
+          <p class="text-slate-300 mt-2 text-sm leading-relaxed">
+            YouTube havolalari orqali video kontentni tez ulash, darslar ketma-ketligini saqlash.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="text-lg font-semibold">
+            <i class="fa-solid fa-file-circle-check mr-2"></i>Test va baholash
+          </div>
+          <p class="text-slate-300 mt-2 text-sm leading-relaxed">
+            Izohli testlar, natija va feedback. 80%+ bo‘lsa avtomatik sertifikat kodi.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="text-lg font-semibold">
+            <i class="fa-solid fa-gamepad mr-2"></i>Scenario o‘yinlar
+          </div>
+          <p class="text-slate-300 mt-2 text-sm leading-relaxed">
+            Qaror qabul qilishni o‘rgatuvchi scenariylar: ball, feedback, yakuniy xulosa.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 grid md:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="text-lg font-semibold">
+            <i class="fa-solid fa-chart-line mr-2"></i>Progress monitoring
+          </div>
+          <p class="text-slate-300 mt-2 text-sm leading-relaxed">
+            Dashboard orqali o‘quvchi progressi: darslar, test natijasi, ballar.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="text-lg font-semibold">
+            <i class="fa-solid fa-users-gear mr-2"></i>Admin / Trainer panel
+          </div>
+          <p class="text-slate-300 mt-2 text-sm leading-relaxed">
+            Kurs, dars, test, o‘yin va maqolalarni CRUD qilish. Rollar: admin/trainer/student.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="text-lg font-semibold">
+            <i class="fa-solid fa-shield-heart mr-2"></i>Xavfsizlikga yo‘naltirilgan
+          </div>
+          <p class="text-slate-300 mt-2 text-sm leading-relaxed">
+            Minimal huquq modeli (role-based), JWT token, server-side tekshiruvlar.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Courses preview -->
+    <section id="courses" class="mt-12">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-extrabold">Kurslar</h2>
+          <p class="text-slate-300 mt-2">Eng so‘nggi kurslar ro‘yxati (API dan jonli yuklanadi).</p>
+        </div>
+        <button onclick="loadCourses()" class="text-xs px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15">
+          Yangilash
+        </button>
+      </div>
+
+      <div id="coursesBox" class="mt-6 grid md:grid-cols-2 gap-4"></div>
+
+      <div class="mt-5 text-sm text-slate-400">
+        Kurslar ko‘rinmasa: admin paneldan kurs yarating yoki admin seed qilsin.
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mt-12">
+      <h2 class="text-2xl md:text-3xl font-extrabold">FAQ</h2>
+      <p class="text-slate-300 mt-2">Eng ko‘p so‘raladigan savollar.</p>
+
+      <div class="mt-6 space-y-3">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <button class="w-full flex items-center justify-between gap-3 text-left" onclick="toggleFaq(this)">
+            <span class="font-semibold">Nega login 401 chiqyapti?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400"></i>
+          </button>
+          <div class="mt-3 hidden text-sm text-slate-300 leading-relaxed">
+            401 — email/parol noto‘g‘ri yoki user bazada yo‘q. Avval register qiling. Admin bo‘lsangiz login sahifasida “Admin/Trainer” rejimini tanlang.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <button class="w-full flex items-center justify-between gap-3 text-left" onclick="toggleFaq(this)">
+            <span class="font-semibold">Sertifikat qanday beriladi?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400"></i>
+          </button>
+          <div class="mt-3 hidden text-sm text-slate-300 leading-relaxed">
+            Test yakunida natija 80% yoki undan yuqori bo‘lsa sertifikat kodi yaratiladi. Cloudinary sozlangan bo‘lsa PDF URL ham bo‘ladi.
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <button class="w-full flex items-center justify-between gap-3 text-left" onclick="toggleFaq(this)">
+            <span class="font-semibold">Tailwind CDN warning nima?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400"></i>
+          </button>
+          <div class="mt-3 hidden text-sm text-slate-300 leading-relaxed">
+            Bu xatolik emas — production uchun Tailwind’ni build qilish tavsiya etiladi. MVP/dev bosqichida CDN bilan ishlasa bo‘ladi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="mt-12 rounded-3xl border border-white/10 bg-white/5 p-7 md:p-10">
+      <div class="grid md:grid-cols-2 gap-6 items-center">
+        <div>
+          <h3 class="text-2xl font-extrabold">Platformani ishga tushirishga tayyormisiz?</h3>
+          <p class="text-slate-300 mt-3 leading-relaxed">
+            2 daqiqada ro‘yxatdan o‘ting, kurslarni ko‘ring, test yeching va progressni kuzating.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 md:justify-end">
+          <a class="px-5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 font-semibold"
+             href="/register.html">
+            Ro‘yxatdan o‘tish
+          </a>
+          <a class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold"
+             href="/login.html">
+            Kirish
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-12 border-t border-white/10 pt-6 text-sm text-slate-400 flex flex-col md:flex-row gap-2 md:items-center md:justify-between">
+      <div>SafetyLearn © <span id="year"></span>. Barcha huquqlar himoyalangan.</div>
+      <div class="flex gap-3">
+        <a class="hover:text-slate-200" href="/profile.html">Profil</a>
+        <a class="hover:text-slate-200" href="/verify.html">Verify</a>
+      </div>
+    </footer>
+  </main>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  function token(){ return localStorage.getItem("token"); }
+
+  // Nav button
+  if (token()) {
+    const btnLogin = document.getElementById("btnLogin");
+    btnLogin.textContent = "Profil";
+    btnLogin.href = "/profile.html";
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function animateCount(el, to){
+    const from = 0;
+    const dur = 700;
+    const start = performance.now();
+    function step(t){
+      const p = Math.min(1, (t - start) / dur);
+      const val = Math.round(from + (to - from) * p);
+      el.textContent = String(val);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  async function loadCourses(){
+    const box = document.getElementById("coursesBox");
+    box.innerHTML = `
+      <div class="md:col-span-2 rounded-2xl border border-white/10 bg-white/5 p-6 text-slate-400">
+        Yuklanmoqda...
+      </div>
+    `;
+
+    const r = await fetch("/api/courses");
+    const j = await r.json().catch(()=>({}));
+    const courses = j.courses || [];
+
+    if (!courses.length){
+      box.innerHTML = `
+        <div class="md:col-span-2 rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div class="font-semibold">Hozircha kurs yo‘q</div>
+          <div class="text-sm text-slate-300 mt-2">
+            Admin paneldan kurs yarating yoki admin seed qilsin.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    box.innerHTML = courses.slice(0,6).map(c => `
+      <a href="/course.html?id=${c._id}" class="block rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 transition">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-lg font-extrabold">${escapeHtml(c.title || "Kurs")}</div>
+            <div class="text-xs text-slate-400 mt-1">${escapeHtml(c.category || "Kategoriya")} • ${escapeHtml(c.level || "Level")}</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+            <i class="fa-solid fa-graduation-cap text-slate-200"></i>
+          </div>
+        </div>
+        <div class="text-sm text-slate-300 mt-3 leading-relaxed">
+          ${escapeHtml((c.description || "").slice(0, 180))}${(c.description||"").length > 180 ? "..." : ""}
+        </div>
+        <div class="mt-4 text-xs text-slate-400">Batafsil →</div>
+      </a>
+    `).join("");
+  }
+
+  async function boot(){
+    // Quick counts from existing public endpoints
+    // courses
+    try{
+      const [cR, gR, aR] = await Promise.all([
+        fetch("/api/courses"),
+        fetch("/api/games"),
+        fetch("/api/articles"),
+      ]);
+      const cJ = await cR.json().catch(()=>({}));
+      const gJ = await gR.json().catch(()=>({}));
+      const aJ = await aR.json().catch(()=>({}));
+
+      const cN = (cJ.courses || []).length;
+      const gN = (gJ.games || []).length;
+      const aN = (aJ.articles || []).length;
+
+      animateCount(document.getElementById("statCourses"), cN);
+      animateCount(document.getElementById("statGames"), gN);
+      animateCount(document.getElementById("statArticles"), aN);
+    }catch(e){
+      // keep silent
+    }
+    loadCourses();
+  }
+
+  function toggleFaq(btn){
+    const wrap = btn.parentElement;
+    const body = wrap.querySelector("div.mt-3");
+    const icon = wrap.querySelector("i");
+    const isOpen = !body.classList.contains("hidden");
+    body.classList.toggle("hidden", isOpen);
+    icon.classList.toggle("fa-chevron-down", isOpen);
+    icon.classList.toggle("fa-chevron-up", !isOpen);
+  }
+
+  boot();
+</script>
+</body>
+</html>

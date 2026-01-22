@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — SafetyLearn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/dashboard.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Dashboard</a>
+      <div class="flex gap-2">
+        <button onclick="seed()" class="px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/20 hover:bg-emerald-500/30 text-sm">Seed demo</button>
+        <a href="/profile.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Profil</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <div class="text-2xl font-bold">Admin panel</div>
+      <div id="stats" class="text-slate-300 mt-2 text-sm">...</div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="font-semibold">Kurs yaratish</div>
+        <form class="mt-4 space-y-3" onsubmit="createCourse(event)">
+          <input id="ctitle" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Kurs nomi" required />
+          <input id="ccat" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Kategoriya" required />
+          <input id="clevel" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Level (Beginner/...)"/>
+          <input id="ccover" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Cover URL (ixtiyoriy)"/>
+          <textarea id="cdesc" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Tavsif" rows="4"></textarea>
+          <button class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold">Saqlash</button>
+        </form>
+        <div class="mt-4 text-xs text-slate-500">
+          Video upload: /api/upload (Cloudinary bo‘lsa). Aks holda videoUrlga YouTube link beravering.
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="font-semibold">Dars qo‘shish (lesson)</div>
+        <form class="mt-4 space-y-3" onsubmit="createLesson(event)">
+          <input id="lcourseId" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="CourseId" required />
+          <input id="ltitle" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Lesson nomi" required />
+          <input id="lvideo" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Video URL (YouTube/Cloudinary)" required />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ldur" class="px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Duration (min)" type="number" value="5"/>
+            <input id="lorder" class="px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Order" type="number" value="1"/>
+          </div>
+          <button class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold">Saqlash</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="font-semibold">Test yaratish (JSON bilan)</div>
+        <div class="text-xs text-slate-400 mt-1">Savollar JSON: options[] va correctIndex shart.</div>
+        <form class="mt-4 space-y-3" onsubmit="createTest(event)">
+          <input id="tcourseId" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="CourseId" required />
+          <input id="ttitle" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Test nomi" required />
+          <textarea id="tquestions" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10 font-mono text-xs" rows="10"
+placeholder='[
+  {"q":"Savol?","options":["A","B","C"],"correctIndex":0,"explain":"Izoh"},
+  {"q":"...","options":["..."],"correctIndex":1}
+]'></textarea>
+          <button class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold">Saqlash</button>
+        </form>
+      </section>
+
+      <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div class="font-semibold">O‘yin yaratish (Scenario JSON)</div>
+        <div class="text-xs text-slate-400 mt-1">startId va nodes[] kerak.</div>
+        <form class="mt-4 space-y-3" onsubmit="createGame(event)">
+          <input id="gtitle" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="O‘yin nomi" required />
+          <textarea id="gdesc" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" rows="3" placeholder="Qisqa tavsif"></textarea>
+          <textarea id="gscenario" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10 font-mono text-xs" rows="12"
+placeholder='{
+  "startId":"n1",
+  "nodes":[
+    {"id":"n1","text":"Vaziyat...","choices":[{"label":"Tanlov","nextId":"end","delta":10,"feedback":"Izoh"}]},
+    {"id":"end","text":"Yakun","choices":[]}
+  ]
+}'></textarea>
+          <button class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold">Saqlash</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <div class="font-semibold">Maqola yaratish</div>
+      <form class="mt-4 space-y-3" onsubmit="createArticle(event)">
+        <input id="atitle" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Sarlavha" required />
+        <input id="acat" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Kategoriya" required />
+        <textarea id="acontent" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-white/10" rows="10" placeholder="Matn..."></textarea>
+        <button class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold">Saqlash</button>
+      </form>
+    </section>
+
+    <section class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <div class="font-semibold">Foydalanuvchilar (role o‘zgartirish)</div>
+      <div id="users" class="mt-4 space-y-2"></div>
+    </section>
+  </main>
+
+<script>
+  function tok(){ return localStorage.getItem("token"); }
+  if (!tok()) location.href="/login.html";
+
+  async function api(url, opts={}){
+    opts.headers = Object.assign({ "Authorization":"Bearer "+tok(), "Content-Type":"application/json" }, opts.headers||{});
+    const r = await fetch(url, opts);
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || "Xatolik");
+    return j;
+  }
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  async function loadStats(){
+    const j = await api("/api/admin/stats", { method:"GET", headers:{} });
+    document.getElementById("stats").textContent =
+      `Users: ${j.users}, Courses: ${j.courses}, Lessons: ${j.lessons}, Tests: ${j.tests}, Games: ${j.games}, Articles: ${j.articles}, Attempts: ${j.attempts}, Certs: ${j.certs}`;
+  }
+
+  async function seed(){
+    try{
+      await api("/api/admin/seed", { method:"POST", headers:{} });
+      alert("Seed bajarildi. Endi dashboardda ko‘rasiz.");
+      loadStats(); loadUsers();
+    }catch(e){ alert(e.message); }
+  }
+
+  async function createCourse(e){
+    e.preventDefault();
+    const body = {
+      title: document.getElementById("ctitle").value,
+      category: document.getElementById("ccat").value,
+      level: document.getElementById("clevel").value,
+      coverUrl: document.getElementById("ccover").value,
+      description: document.getElementById("cdesc").value
+    };
+    const j = await api("/api/admin/courses", { method:"POST", body: JSON.stringify(body) });
+    alert("Kurs yaratildi. CourseId: "+j.course._id);
+    document.getElementById("lcourseId").value = j.course._id;
+    document.getElementById("tcourseId").value = j.course._id;
+  }
+
+  async function createLesson(e){
+    e.preventDefault();
+    const body = {
+      courseId: document.getElementById("lcourseId").value.trim(),
+      title: document.getElementById("ltitle").value,
+      videoUrl: document.getElementById("lvideo").value,
+      durationMin: Number(document.getElementById("ldur").value || 5),
+      order: Number(document.getElementById("lorder").value || 1),
+    };
+    await api("/api/admin/lessons", { method:"POST", body: JSON.stringify(body) });
+    alert("Lesson qo‘shildi.");
+  }
+
+  async function createTest(e){
+    e.preventDefault();
+    let questions = [];
+    try{ questions = JSON.parse(document.getElementById("tquestions").value || "[]"); }catch(err){ return alert("Questions JSON xato"); }
+    const body = {
+      courseId: document.getElementById("tcourseId").value.trim(),
+      title: document.getElementById("ttitle").value,
+      questions
+    };
+    const j = await api("/api/admin/tests", { method:"POST", body: JSON.stringify(body) });
+    alert("Test yaratildi. TestId: "+j.test._id);
+  }
+
+  async function createGame(e){
+    e.preventDefault();
+    let scenario = {};
+    try{ scenario = JSON.parse(document.getElementById("gscenario").value || "{}"); }catch(err){ return alert("Scenario JSON xato"); }
+    const body = {
+      title: document.getElementById("gtitle").value,
+      description: document.getElementById("gdesc").value,
+      scenario
+    };
+    await api("/api/admin/games", { method:"POST", body: JSON.stringify(body) });
+    alert("O‘yin yaratildi.");
+  }
+
+  async function createArticle(e){
+    e.preventDefault();
+    const body = {
+      title: document.getElementById("atitle").value,
+      category: document.getElementById("acat").value,
+      content: document.getElementById("acontent").value
+    };
+    await api("/api/admin/articles", { method:"POST", body: JSON.stringify(body) });
+    alert("Maqola yaratildi.");
+  }
+
+  async function loadUsers(){
+    const j = await api("/api/admin/users", { method:"GET", headers:{} });
+    const box = document.getElementById("users");
+    box.innerHTML = (j.users||[]).map(u => `
+      <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-semibold text-sm">${esc(u.name)} <span class="text-slate-400 font-normal">(${esc(u.email)})</span></div>
+          <div class="text-xs text-slate-400">Role: ${esc(u.role)} • ${new Date(u.createdAt).toLocaleDateString()}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <select class="bg-slate-900 border border-white/10 rounded-lg px-2 py-2 text-sm" onchange="setRole('${u._id}', this.value)">
+            ${["student","trainer","admin"].map(r => `<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function setRole(id, role){
+    try{
+      await api("/api/admin/users/"+id+"/role", { method:"PUT", body: JSON.stringify({ role }) });
+    }catch(e){ alert(e.message); }
+  }
+
+  // Ensure admin/trainer only
+  (async ()=>{
+    try{
+      const me = await api("/api/auth/me", { method:"GET", headers:{} });
+      if (!["admin","trainer"].includes(me.user.role)) {
+        alert("Ruxsat yo‘q. Admin/trainer bo‘lishingiz kerak.");
+        location.href="/dashboard.html";
+        return;
+      }
+      await loadStats();
+      await loadUsers();
+    }catch(e){
+      alert(e.message);
+      location.href="/dashboard.html";
+    }
+  })();
+</script>
+</body>
+</html>

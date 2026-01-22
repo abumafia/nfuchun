@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test — SafetyLearn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/dashboard.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Dashboard</a>
+      <a href="/profile.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Profil</a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <div class="text-sm text-slate-400">Test</div>
+      <div id="title" class="text-2xl font-bold mt-1">...</div>
+      <div id="box" class="mt-6 space-y-4"></div>
+      <div class="mt-6 flex gap-3">
+        <button onclick="submitTest()" class="px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 font-semibold">
+          Yakunlash
+        </button>
+        <button onclick="location.reload()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15">
+          Qayta yuklash
+        </button>
+      </div>
+      <div id="result" class="mt-6"></div>
+    </div>
+  </main>
+
+<script>
+  function tok(){ return localStorage.getItem("token"); }
+  if (!tok()) location.href="/login.html";
+
+  function qs(name){
+    const u = new URL(location.href);
+    return u.searchParams.get(name);
+  }
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  async function api(url, opts={}){
+    opts.headers = Object.assign({ "Authorization":"Bearer "+tok() }, opts.headers||{});
+    const r = await fetch(url, opts);
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || "Xatolik");
+    return j;
+  }
+
+  let TEST = null;
+
+  async function loadTest(){
+    const id = qs("id");
+    if (!id) { alert("Test ID yo‘q"); location.href="/dashboard.html"; return; }
+    const j = await api("/api/tests/"+id, { method:"GET", headers:{} });
+    TEST = j.test;
+    document.getElementById("title").textContent = TEST.title || "Test";
+
+    const box = document.getElementById("box");
+    box.innerHTML = (TEST.questions||[]).map((q, i) => `
+      <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+        <div class="font-semibold">${i+1}. ${esc(q.q)}</div>
+        <div class="mt-3 space-y-2">
+          ${(q.options||[]).map((op, k) => `
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="q${i}" value="${k}" class="accent-emerald-500"/>
+              <span>${esc(op)}</span>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function getAnswers(){
+    const qs = TEST.questions || [];
+    return qs.map((_, i) => {
+      const sel = document.querySelector(`input[name="q${i}"]:checked`);
+      return sel ? parseInt(sel.value, 10) : -1;
+    });
+  }
+
+  async function submitTest(){
+    if (!TEST) return;
+    const answers = getAnswers();
+    if (answers.includes(-1)) {
+      if (!confirm("Ba’zi savollarga javob tanlanmagan. Baribir yuborasizmi?")) return;
+    }
+    const j = await api("/api/tests/"+TEST._id+"/submit", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ answers })
+    });
+
+    const r = document.getElementById("result");
+    r.innerHTML = `
+      <div class="p-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10">
+        <div class="text-lg font-bold">Natija: ${j.score}%</div>
+        <div class="text-sm text-slate-200 mt-1">To‘g‘ri: ${j.correct}/${j.total}</div>
+        ${j.certificate ? `
+          <div class="mt-3 text-sm">
+            Sertifikat berildi. Kod: <b>${esc(j.certificate.code)}</b>
+            <div class="mt-2 flex gap-2 flex-wrap">
+              <a class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15" href="/verify.html?code=${encodeURIComponent(j.certificate.code)}">Verify</a>
+              ${j.certificate.pdfUrl ? `<a class="px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/20 hover:bg-emerald-500/30" target="_blank" href="${j.certificate.pdfUrl}">PDF</a>` : `<span class="text-slate-400">PDF: Cloudinary yo‘q</span>`}
+            </div>
+          </div>
+        ` : `<div class="mt-3 text-sm text-slate-300">Sertifikat uchun 80%+ kerak.</div>`}
+      </div>
+
+      <div class="mt-4 p-4 rounded-xl bg-white/5 border border-white/10">
+        <div class="font-semibold">Feedback</div>
+        <div class="mt-3 space-y-3 text-sm">
+          ${(j.feedback||[]).map((f, i) => `
+            <div class="p-3 rounded-lg bg-white/5 border border-white/10">
+              <div class="font-semibold">${i+1}. ${esc(f.q)}</div>
+              <div class="mt-1 ${f.ok ? 'text-emerald-300' : 'text-rose-300'}">
+                ${f.ok ? "To‘g‘ri" : "Noto‘g‘ri"}
+              </div>
+              ${f.explain ? `<div class="text-slate-300 mt-1">${esc(f.explain)}</div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+
+  loadTest().catch(e => alert(e.message));
+</script>
+</body>
+</html>

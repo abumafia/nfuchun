@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sertifikat tekshirish — SafetyLearn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100">
+  <header class="border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/dashboard.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Dashboard</a>
+      <a href="/profile.html" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-sm">Profil</a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+      <div class="text-2xl font-bold">Sertifikat tekshirish</div>
+      <p class="text-slate-300 mt-2">Kod kiriting: masalan <span class="font-mono">CERT-AB12CD34</span></p>
+
+      <div class="mt-5 flex gap-2">
+        <input id="code" class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-white/10" placeholder="Sertifikat kodi" />
+        <button onclick="verify()" class="px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 font-semibold">Tekshirish</button>
+      </div>
+
+      <div id="res" class="mt-5"></div>
+    </div>
+  </main>
+
+<script>
+  function qs(name){
+    const u = new URL(location.href);
+    return u.searchParams.get(name);
+  }
+  function esc(s){ return String(s||"").replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  async function verify(){
+    const code = document.getElementById("code").value.trim();
+    if (!code) return;
+    const r = await fetch("/api/verify?code="+encodeURIComponent(code));
+    const j = await r.json();
+    const res = document.getElementById("res");
+    if (!r.ok || !j.ok) {
+      res.innerHTML = `<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-400/20 text-rose-200">Topilmadi yoki kod noto‘g‘ri.</div>`;
+      return;
+    }
+    const c = j.certificate;
+    res.innerHTML = `
+      <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-400/20">
+        <div class="text-lg font-bold">Tasdiqlandi</div>
+        <div class="mt-2 text-sm text-slate-200">Kod: <b>${esc(c.code)}</b></div>
+        <div class="text-sm text-slate-200">Foydalanuvchi: <b>${esc(c.user?.name||"")}</b> (${esc(c.user?.email||"")})</div>
+        <div class="text-sm text-slate-200">Kurs: <b>${esc(c.course?.title||"")}</b></div>
+        <div class="text-sm text-slate-200">Sana: ${new Date(c.issuedAt).toLocaleString()}</div>
+        <div class="mt-3 flex gap-2 flex-wrap">
+          ${c.pdfUrl ? `<a class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15" target="_blank" href="${c.pdfUrl}">PDF</a>` : `<span class="text-slate-300 text-sm">PDF mavjud emas</span>`}
+        </div>
+      </div>
+    `;
+  }
+
+  // autofill from query
+  const preset = qs("code");
+  if (preset) {
+    document.getElementById("code").value = preset;
+    verify();
+  }
+</script>
+</body>
+</html>
